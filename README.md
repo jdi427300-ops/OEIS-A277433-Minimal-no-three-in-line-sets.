@@ -1,12 +1,55 @@
-# A 22-point maximal no-three-in-line set on the 26 × 26 grid
+# Maximal no-three-in-line sets on the 26 × 26 grid
 
-[中文说明](README.zh-CN.md) · [Coordinates](upper/points.json) · [Proof and witnesses](upper/README.md) · [Lower bound](lower/LOWER.md)
+[中文说明](README.zh-CN.md) · [12 configurations](catalog.json) · [Original dataset on Zenodo](https://doi.org/10.5281/zenodo.25689978) · [OEIS A277433](https://oeis.org/A277433)
 
-**22 points suffice.** No three selected points lie on a line, yet adding any of the other 654 grid points creates a collinear triple. For the all-slopes minimum problem [OEIS A277433](https://oeis.org/A277433), this gives **a(26) ≤ 22**. The smallest possible size remains undetermined here.
+How few counters can block every remaining grid point without placing three counters on a line? Lines of **all slopes** count. A legal placement is *maximal* when no single counter can be added. We seek the smallest size of such a placement.
 
-![The 22 points on the grid. Orange marks the two points added last.](upper/board.svg)
+**This repository establishes 12 ≤ a(26) ≤ 22.** We exhibit at least **12 inequivalent 22-point configurations** under the rotations and reflections of the square. Whether 21 or fewer counters can suffice remains unresolved here. The lower bound and the number of examples happen to be the same.
 
-## Reconstruct the set
+![Twelve distinct maximal 22-point sets, numbered as in catalog.json](catalog.svg)
+
+Teal marks the fixed subset used in each search, 14 points for 01–07 and 16 for 08–12. Orange marks the remaining points. The coordinate origin is at the lower left. [Data](catalog.json) includes the index of each example in its source file, starting at zero.
+
+## Try the last two moves
+
+[Download the interactive board](https://raw.githubusercontent.com/jdi427300-ops/grid26-no-three-in-line/main/research/round7/board.html) and open it locally. The starting 20 counters leave exactly four playable points.
+
+    (2,19)    (4,17)    (17,4)    (19,2)
+
+They lie on x + y = 21, a line containing no old counter. Placing the first new counter leaves the other three playable. Any second choice blocks the last two. The six pairs give four classes up to symmetry. [Lean proof](research/round7/FourSlots.lean) · [Witness table](research/round7/witnesses.csv)
+
+## Verify the results
+
+Use Python 3.10 or later, without third-party packages. From the repository root run
+
+    python verify_catalog.py
+    python upper/verify22.py
+    python lower/lower.py
+
+The [catalog verifier](verify_catalog.py) checks every triple and vacant point for each representative using exact integer arithmetic. It also compares all eight images of each set and cross-checks the two families. The other commands check the [original witness](upper/README.md) and the [lower-bound certificate](lower/LOWER.md).
+
+Lean 4.12.0 with its standard library checks the following constructions. Run one file at a time and allow several GB of RAM.
+
+    lean -s65536 upper/Grid26.lean
+    lean -s65536 research/round5/Corner26.lean
+    lean -s65536 research/round6/Third26.lean
+    lean -s65536 research/round7/FourSlots.lean
+
+The formal proofs cover specific constructions. The lower bound and computer enumerations have separate verification procedures. To repeat the search, compile the Java sources in each directory separately with JDK 21. The research notes include commands and the assumptions behind each exclusion.
+
+## Research guide
+
+| Material | Scope |
+|---|---|
+| [Original proof](upper/Proof22.pdf) and [coordinates](upper/points.json) | A half-turn symmetric solution with 22 counters |
+| [Symmetry and necessary conditions](analysis/NOTES.md) | The minimum is 24 under at least four board symmetries, including identity |
+| [Round 4](research/round4/README.md) | Extensions of symmetric 18- and 20-point subsets |
+| [Round 5](research/round5/README.md) | A one-corner solution and restrictions on symmetric solutions |
+| [Round 6](research/round6/README.md) | Seven classes with a fixed 14-point subset and a counterexample to a greedy strategy |
+| [Round 7](research/round7/README.md) | Five more classes, including two with no nonidentity symmetry. A restricted search of 14,633 types of 16-point subsets |
+| [Earlier work](earlier/README.md) | [25 × 25](earlier/grid25-22/README.md) and a [23-counter construction on 26 × 26](earlier/grid26/README.md) |
+
+## Reconstruct configuration 01
 
 On the integer grid from 0 through 25 in each coordinate, take the following 11 points and their images under the half-turn (x, y) → (25 − x, 25 − y).
 
@@ -15,26 +58,7 @@ On the integer grid from 0 through 25 in each coordinate, take the following 11 
 
 The 20 teal points are symmetric across both diagonals. Adding the orange pair (8,7) and (17,18) breaks the reflection symmetries while preserving the half-turn. The number of available cells falls from 20 to 8 to 0.
 
-## Verify the construction
+![The 20-point subset and the two counters added last](upper/board.svg)
 
-From the repository root, run the following with Python 3.10 or later. No dependencies are required.
+Lin Chen · AI assisted the search, programming and exposition. The results have not undergone peer review. No claim of historical priority is made. The [Zenodo record](https://doi.org/10.5281/zenodo.25689978) covers the original construction. Later work is collected here.
 
-    python upper/verify22.py
-
-### Lean verification of the upper bound
-
-[Grid26.lean](upper/Grid26.lean) is self-contained. Run with Lean 4.12.0 and its standard library. Allow several GB of RAM.
-
-    lean -s65536 upper/Grid26.lean
-
-The theorem `Grid26.upperBound` exhibits a duplicate-free list of 22 grid points in general position and proves that inserting any vacant point destroys general position. The kernel checks the determinant tests directly from the coordinates, independently of the CSV and Python code. The final axiom report lists only `propext`, `Classical.choice` and `Quot.sound`. This formalization covers the upper bound only.
-
-The verifier checks the coordinates, all 1,540 triples and every vacant point using integer determinants. Each row of [witnesses.csv](upper/witnesses.csv) identifies a vacant point and two selected points on a common line. Download [board.html](upper/board.html) and open it locally to inspect the witnesses interactively.
-
-## Further results
-
-- [An integer certificate](lower/LOWER.md) excludes sizes below 12. Run `python lower/lower.py` to check it.
-- With at least four board symmetries including the identity, the minimum is 24. [Computational notes in Chinese](analysis/NOTES.md) describe the enumeration, necessary conditions for a hypothetical 12-point set, and exclusions near the 22-point set.
-- The search programs use JDK 21. Compile the Java files in each subdirectory separately.
-
-AI assistance was used for the search, code and exposition. These results have not been peer reviewed. No claim of historical priority is made.

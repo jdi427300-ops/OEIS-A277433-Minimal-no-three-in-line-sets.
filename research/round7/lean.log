@@ -1,0 +1,2 @@
+'FourSlots.allSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourSlots.afterOne' depends on axioms: [propext, Classical.choice, Quot.sound]

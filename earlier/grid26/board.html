@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26 × 26 · 点阵实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#193d40;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1030px,96%);margin:5vh auto;display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:4%}
+section{padding:14px}svg{width:100%;touch-action:manipulation;cursor:crosshair;background:white;border-radius:16px;box-shadow:0 5px 30px #193d4012}
+small{letter-spacing:2px;font-weight:bold;color:#427c73}h1{font-size:clamp(26px,3.1vw,38px);letter-spacing:-1px;margin:.4em 0}
+p{line-height:1.75;font-size:15px}button{font:inherit;padding:7px 13px;border-radius:7px;background:transparent;border:1px solid #b2c5bf;color:inherit;cursor:pointer;margin:2px}button.active{background:#155962;color:white}
+aside{padding:14px;border-left:4px solid #de682c;background:#fff;min-height:95px;line-height:1.75;font-size:15px}
+#summary{font-weight:600}footer{font-size:13px;color:#586f70;margin:15px 0}
+@media(max-width:720px){main{display:flex;flex-direction:column;margin:12px auto}section{width:100%}svg{max-width:540px}}
+</style>
+<main><svg id="grid" viewBox="-33 -20 558 560" aria-label="左下角为零点的26乘26坐标点阵"></svg>
+<section><small>AI MATH LAB　/　002</small><h1>23 颗棋子，封住 653 个空位</h1>
+<p>点击任一空位，看哪两颗棋子与它共线。按顺序加上橙色的三颗棋子，看看最后 10 个可放位置怎样消失。</p>
+<div id="tabs"></div>
+<p><span style="color:#145b62">● 起始 20 颗</span>　<span style="color:#c54d18">● 新增棋子</span></p>
+<p id="summary"></p><aside id="note" aria-live="polite"></aside>
+<footer>坐标从左下角 (0, 0) 起。浅绿色圈表示可以落子。<br>已验证 a(26) ≤ 23。最少需要多少颗仍未知。</footer>
+</section></main>
+<script>
+const data={"core": [[6, 10], [6, 11], [7, 8], [7, 13], [8, 7], [8, 14], [9, 9], [9, 12], [10, 6], [10, 15], [11, 6], [11, 15], [12, 9], [12, 12], [13, 7], [13, 14], [14, 8], [14, 13], [15, 10], [15, 11]], "extra": [[1, 23], [19, 22], [22, 19]]};
+const grid=document.querySelector('#grid'), tabs=document.querySelector('#tabs');
+let idx=3,target=[23,25];
+function aligned([x,y],[u,v],[a,b]){return (x-a)*(v-b)===(y-b)*(u-a)}
+const xy=([x,y])=>'('+x+', '+y+')';
+const pos=([x,y])=>[20*x,500-20*y];
+function render(){
+ const add=data.extra.slice(0,idx),pts=data.core.concat(add);
+ const has=p=>pts.some(q=>xy(p)===xy(q));
+ let s='',open=0;
+ function circ(p,r,fill,stroke='none'){let [x,y]=pos(p);s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>'}
+ function pairs(p){
+   let ans=[];
+   for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++)if(aligned(pts[i],pts[j],p))ans.push([pts[i],pts[j]]);
+   return ans;
+ }
+ for(let i=0;i<=25;i++){
+   let k=20*i;
+   s+='<path d="M0 '+k+'h500M'+k+' 0v500" stroke="#d4e1df"/>';
+   if(i%5===0)s+='<g font-size="11" font-family="sans-serif" fill="#557478" text-anchor="middle"><text x="'+k+'" y="523">'+i+'</text><text x="-18" y="'+(504-k)+'">'+i+'</text></g>';
+ }
+ for(let x=0;x<26;x++)for(let y=0;y<26;y++)if(!has([x,y])&&!pairs([x,y]).length){open++;circ([x,y],4,'white','#75b595')}
+ let msg=xy(target);
+ if(has(target))msg+=' 已有棋子。请点击空位。';
+ else{
+   const links=pairs(target);
+   if(!links.length)msg+=' 可以落子，不会形成三点共线。';
+   else{
+     const [p,q]=links[0];
+     const [a,b,c]=[target,p,q].sort(([x,y],[u,v])=>x-u||y-v);
+     s+='<path d="M'+pos(a)+' L'+pos(c)+'" stroke="#bb4381" stroke-width="3"/>';
+     for(let z of [p,q])circ(z,9,'white','#bb4381');
+     msg+=' 与 '+xy(p)+' 和 '+xy(q)+' 共线。这里有 '+links.length+' 对棋子能封住这个位置。';
+   }
+   circ(target,6,'#bb4381');
+ }
+ data.core.forEach(p=>circ(p,6.4,'#145b62'));add.forEach(p=>circ(p,6.4,'#de682c'));
+ grid.innerHTML=s;document.querySelector('#note').textContent=msg;
+ document.querySelector('#summary').textContent=pts.length+' 颗棋子 · '+open+' 个可放位置';
+ Array.from(tabs.children).forEach((el,i)=>el.classList.toggle('active',idx===i));
+}
+for(let i=0;i<=3;i++){
+ let b=document.createElement('button');b.textContent=['起点','＋ A','＋ A B','＋ A B D'][i];b.onclick=()=>{idx=i;target=[[1,23],[2,22],[23,25],[25,23]][i];render()};tabs.appendChild(b)
+}
+grid.onclick=e=>{
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(grid.getScreenCTM().inverse());
+ const x=Math.round(p.x/20),y=25-Math.round(p.y/20);
+ if(x>=0&&x<26&&y>=0&&y<26){target=[x,y];render()}
+};render();
+</script></html>

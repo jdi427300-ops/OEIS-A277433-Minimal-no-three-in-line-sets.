@@ -1,0 +1,8 @@
+shard=2 keep=16 count=1920 nodes=13321230 max=153
+shard=1 keep=16 count=1920 nodes=21721654 max=163
+shard=0 keep=16 count=489 nodes=1883538 max=131
+shard=4 keep=16 count=1956 nodes=11962554 max=143
+shard=5 keep=16 count=5832 nodes=105947074 max=179
+shard=6 keep=16 count=5832 nodes=61401494 max=162
+shard=3 keep=16 count=5832 nodes=101011180 max=182
+shard=7 keep=16 count=13608 nodes=325021359 max=189

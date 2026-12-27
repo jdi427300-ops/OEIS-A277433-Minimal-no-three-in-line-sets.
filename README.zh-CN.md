@@ -1,35 +1,65 @@
 # 26 × 26 点阵上的最小饱和无三共线集
 
-在 {0,…,25}² 上选取若干点，要求任意直线至多通过两个选中点，且每个未选点都与两个选中点共线。记最少点数为 a(26)。这是 [OEIS A277433](https://oeis.org/A277433) 的全斜率版本。
+[English](README.md) · [12 类布局坐标](catalog.json) · [Zenodo 首版数据](https://doi.org/10.5281/zenodo.25689978) · [OEIS A277433](https://oeis.org/A277433)
 
-**无约束问题仍为 12 ≤ a(26) ≤ 22。** 本项目得到一个对称性子问题的精确解，以及 12 颗和 21 颗候选的必要条件。AI 辅助研究稿，未经同行评审，未确认首创性。
+在横纵坐标都为 0 到 25 的点阵上摆棋子，任何直线都不能穿过三颗棋子。若在任意空位再放一颗都会出现三点共线，就称布局已经**饱和**。问题是最少需要多少颗棋子。这里考虑所有斜率。
 
-- [22 颗构造与证明](upper/Proof22.pdf) · [交互棋盘](upper/board.html) · [逐点证据](upper/witnesses.csv)
-- [全局下界 12 的证明](lower/LOWER-ZH.md)
-- [本轮证明和复核方法](analysis/NOTES.md)
+**本项目证明了 12 ≤ a(26) ≤ 22。** 目前收集到至少 **12 类互不等价的 22 颗饱和布局**，旋转或翻转能相互重合的算同一类。12 是已验证的下界，恰巧也等于这里展示的类别数。能否用 21 颗或更少封满仍待解决。
 
-## 本轮结论
+![12 类 22 颗饱和布局](catalog.svg)
+
+青色标出搜索时固定的棋子，第 01 至 07 类固定 14 颗，第 08 至 12 类固定 16 颗。橙色标出其余棋子。左下角为原点。坐标表按图中编号排列，example_index 为对应轮次 examples.json 中从 0 起算的序号。
+
+## 亲手试最后两步
+
+[下载第七轮交互棋盘](https://raw.githubusercontent.com/jdi427300-ops/grid26-no-three-in-line/main/research/round7/board.html)，保存为 HTML 后用浏览器打开。初始的 20 颗只留下四个可放位置。
+
+    (2,19)    (4,17)    (17,4)    (19,2)
+
+四点都在直线 x+y=21 上，原有棋子都不在这条线上。任选一个位置放下第一颗，其余三点仍可放。再任选一个放下第二颗，最后两个位置就都被挡住。六种选法按棋盘对称归并为四类。[Lean 证明](research/round7/FourSlots.lean) · [逐点共线证据](research/round7/witnesses.csv)
+
+## 快速验证
+
+在仓库根目录使用 Python 3.10 或更高版本，无需第三方依赖。请保留断言检查。
+
+    python verify_catalog.py
+    python upper/verify22.py
+    python lower/lower.py
+
+第一条命令对 12 类布局逐一检查点数、边界、三点共线、全部空位及八种棋盘变换下的等价性。后两条命令分别检查[首版构造](upper/README.md)和[下界证书](lower/LOWER-ZH.md)。
+
+以下四个文件用 Lean 4.12.0 标准库验证具体构造。建议逐个运行，并预留数 GB 内存。
+
+    lean -s65536 upper/Grid26.lean
+    lean -s65536 research/round5/Corner26.lean
+    lean -s65536 research/round6/Third26.lean
+    lean -s65536 research/round7/FourSlots.lean
+
+下界和大规模排除结论由单独的证书或程序穷举支持。各轮说明列出了假设、剪枝依据和复现命令。Java 程序使用 JDK 21，需在各自目录分别编译。
+
+## 研究导览
+
+| 材料 | 主要结果 |
+|---|---|
+| [首版证明 PDF](upper/Proof22.pdf) 与 [坐标](upper/points.json) | 22 颗足够，首个构造具有半转对称性 |
+| [早期对称性分析](analysis/NOTES.md) | 若至少有四种棋盘变换保持布局不变，计入恒等变换，最少恰需 24 颗 |
+| [第四轮](research/round4/README.md) | 含特定对称的 18 点或 20 点子集时，限制其余棋子的补法 |
+| [第五轮](research/round5/README.md) | 单角点构造，以及 12 颗解若存在则无非恒等对称 |
+| [第六轮](research/round6/README.md) | 固定 14 颗后的七类解，以及剩余可放位置更少却需要更多棋子才能饱和的例子 |
+| [第七轮](research/round7/README.md) | 新增五类解，其中两类无非恒等对称。另检查 14,633 类满足限定条件的 16 点子集 |
+| [早期实验](earlier/README.md) | [25 × 25 的 22 颗构造](earlier/grid25-22/README.md) 和 [26 × 26 的 23 颗证明](earlier/grid26/中文证明.md) |
+
+## 早期排除结果的复核
 
 1. 若正方形的八种对称变换中有至少四种保持点集不变（包括恒等变换），则最小值恰好为 **24**。所以任何使用 22 颗或更少的解，至多保留一种非恒等对称。
 2. 若存在 12 颗解，过两个选中点的横线、竖线及斜率 ±1 的直线合计至少有 **12 条**，其中横竖线至少有 **4 条**。这是必要条件，尚未排除 12 颗。
-3. 若存在至多 21 颗的解，它与本包 22 颗构造最多重合 **15 颗**。另外，21 颗解不能包含绕棋盘中心成对的 10 对棋子。
+3. 若存在至多 21 颗的解，它与第 01 类的指定 22 颗构造最多重合 **15 颗**。另外，21 颗解不能包含绕棋盘中心成对的 10 对棋子。
 
-## 快速复核
-
-解压后在本目录运行。以下命令只用 Python 3 标准库。
-
-    python upper/verify22.py
-
-### 用 Lean 复核上界
-
-[Grid26.lean](upper/Grid26.lean) 只依赖 Lean 4.12.0 标准库。请预留数 GB 内存。
-
-    lean -s65536 upper/Grid26.lean
-
-主定理 `Grid26.upperBound` 给出 22 个互异且在界内的点，证明任意三点不共线，并证明加入任意空位都会破坏这一性质。Lean 内核直接用坐标检查行列式，无需读取 CSV 或运行 Python。公理检查只列出 `propext`、`Classical.choice` 和 `Quot.sound`。本形式化证明仅涵盖上界。
-    python lower/lower.py
     python analysis/verify24.py
     python analysis/verify_sum.py
     python analysis/verify_cuts.py
 
-其中 verify24.py 检查 24 颗构造。要复核排除更小对称布局的穷举以及 16 颗重合限制，请按 [本轮说明](analysis/NOTES.md) 运行 Java 程序。
+具体复核范围见[早期计算说明](analysis/NOTES.md)。各项局部最优性结论都依赖相应的限制条件。
+
+Lin Chen · AI 辅助搜索、编程与写作。成果尚未经同行评审，未确认历史首创性。Zenodo 链接对应首版成果，后续研究收录于此仓库。
+

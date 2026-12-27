@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25 × 25 · 点阵实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#193d40;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1030px,96%);margin:5vh auto;display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:4%}
+section{padding:14px}svg{width:100%;touch-action:manipulation;cursor:crosshair;background:white;border-radius:16px;box-shadow:0 5px 30px #193d4012}
+small{letter-spacing:2px;font-weight:bold;color:#427c73}h1{font-size:clamp(26px,3.1vw,38px);letter-spacing:-1px;margin:.4em 0}
+p{line-height:1.75;font-size:15px}button{font:inherit;padding:7px 13px;border-radius:7px;background:transparent;border:1px solid #b2c5bf;color:inherit;cursor:pointer;margin:2px}button.active{background:#155962;color:white}
+aside{padding:14px;border-left:4px solid #de682c;background:#fff;min-height:95px;line-height:1.75;font-size:15px}
+#summary{font-weight:600}footer{font-size:13px;color:#586f70;margin:15px 0}
+@media(max-width:720px){main{display:flex;flex-direction:column;margin:12px auto}section{width:100%}svg{max-width:540px}}
+</style>
+<main><svg id="grid" viewBox="-33 -20 538 540" aria-label="左下角为零点的25乘25坐标点阵"></svg>
+<section><small>AI MATH LAB　/　001</small><h1>22 颗棋子，封住 603 个空位</h1>
+<p>点击任一空位，看哪两颗棋子与它共线。也可以先看 16 颗的起点，再切换 5 类补法。</p>
+<div id="tabs"></div>
+<p><span style="color:#145b62">● 固定 16 颗</span>　<span style="color:#c54d18">● 补入 6 颗</span></p>
+<p id="summary"></p><aside id="note" aria-live="polite"></aside>
+<footer>坐标从左下角 (0, 0) 起。浅绿色圈表示可以落子。<br>5 类仅指包含这 16 颗棋子的 22 颗饱和布局。</footer>
+</section></main>
+<script>
+const data={"core": [[0, 12], [3, 6], [3, 18], [6, 3], [6, 21], [9, 9], [9, 15], [12, 0], [12, 24], [15, 9], [15, 15], [18, 3], [18, 21], [21, 6], [21, 18], [24, 12]], "representatives": [[[0, 1], [1, 0], [1, 7], [7, 1], [7, 24], [24, 7]], [[0, 1], [1, 0], [1, 7], [23, 7], [23, 24], [24, 1]], [[0, 1], [1, 7], [1, 24], [7, 0], [7, 1], [24, 7]], [[0, 1], [17, 0], [17, 1], [23, 7], [23, 24], [24, 7]], [[0, 7], [1, 7], [1, 17], [7, 0], [7, 24], [24, 17]]], "orbit_sizes": [4, 8, 8, 4, 8]};
+const grid=document.querySelector('#grid'), tabs=document.querySelector('#tabs');
+let idx=1,target=[12,12];
+function aligned([x,y],[u,v],[a,b]){return (x-a)*(v-b)===(y-b)*(u-a)}
+const xy=([x,y])=>'('+x+', '+y+')';
+const pos=([x,y])=>[20*x,480-20*y];
+function render(){
+ const add=idx?data.representatives[idx-1]:[],pts=data.core.concat(add);
+ const has=p=>pts.some(q=>xy(p)===xy(q));
+ let s='',open=0;
+ function circ(p,r,fill,stroke='none'){let [x,y]=pos(p);s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>'}
+ function pairs(p){
+   let ans=[];
+   for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++)if(aligned(pts[i],pts[j],p))ans.push([pts[i],pts[j]]);
+   return ans;
+ }
+ for(let i=0;i<=24;i++){
+   let k=20*i;
+   s+='<path d="M0 '+k+'h480M'+k+' 0v480" stroke="#d4e1df"/>';
+   if(i%3===0)s+='<g font-size="11" font-family="sans-serif" fill="#557478" text-anchor="middle"><text x="'+k+'" y="503">'+i+'</text><text x="-18" y="'+(484-k)+'">'+i+'</text></g>';
+ }
+ for(let x=0;x<25;x++)for(let y=0;y<25;y++)if(!has([x,y])&&!pairs([x,y]).length){open++;circ([x,y],4,'white','#75b595')}
+ let msg=xy(target);
+ if(has(target))msg+=' 已有棋子。请点击空位。';
+ else{
+   const links=pairs(target);
+   if(!links.length)msg+=' 可以落子，不会形成三点共线。';
+   else{
+     const [p,q]=links[0];
+     const [a,b,c]=[target,p,q].sort(([x,y],[u,v])=>x-u||y-v);
+     s+='<path d="M'+pos(a)+' L'+pos(c)+'" stroke="#bb4381" stroke-width="3"/>';
+     for(let z of [p,q])circ(z,9,'white','#bb4381');
+     msg+=' 与 '+xy(p)+' 和 '+xy(q)+' 共线。这里有 '+links.length+' 对棋子能封住这个位置。';
+   }
+   circ(target,6,'#bb4381');
+ }
+ data.core.forEach(p=>circ(p,6.4,'#145b62'));add.forEach(p=>circ(p,6.4,'#de682c'));
+ grid.innerHTML=s;document.querySelector('#note').textContent=msg;
+ document.querySelector('#summary').textContent=pts.length+' 颗棋子 · '+open+' 个可放位置'+(idx?' · 本类有 '+data.orbit_sizes[idx-1]+' 种朝向':'');
+ Array.from(tabs.children).forEach((el,i)=>el.classList.toggle('active',idx===i));
+}
+for(let i=0;i<=5;i++){
+ let b=document.createElement('button');b.textContent=i||'起点';b.onclick=()=>{idx=i;render()};tabs.appendChild(b)
+}
+grid.onclick=e=>{
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(grid.getScreenCTM().inverse());
+ const x=Math.round(p.x/20),y=24-Math.round(p.y/20);
+ if(x>=0&&x<25&&y>=0&&y<25){target=[x,y];render()}
+};render();
+</script></html>
