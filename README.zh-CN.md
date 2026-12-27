@@ -19,6 +19,14 @@
 解压后在本目录运行。以下命令只用 Python 3 标准库。
 
     python upper/verify22.py
+
+### 用 Lean 复核上界
+
+[Grid26.lean](upper/Grid26.lean) 只依赖 Lean 4.12.0 标准库。请预留数 GB 内存。
+
+    lean -s65536 upper/Grid26.lean
+
+主定理 `Grid26.upperBound` 给出 22 个互异且在界内的点，证明任意三点不共线，并证明加入任意空位都会破坏这一性质。Lean 内核直接用坐标检查行列式，无需读取 CSV 或运行 Python。公理检查只列出 `propext`、`Classical.choice` 和 `Quot.sound`。本形式化证明仅涵盖上界。
     python lower/lower.py
     python analysis/verify24.py
     python analysis/verify_sum.py

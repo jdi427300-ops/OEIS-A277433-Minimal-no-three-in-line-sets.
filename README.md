@@ -21,6 +21,14 @@ From the repository root, run the following with Python 3.10 or later. No depend
 
     python upper/verify22.py
 
+### Lean verification of the upper bound
+
+[Grid26.lean](upper/Grid26.lean) is self-contained. Run with Lean 4.12.0 and its standard library. Allow several GB of RAM.
+
+    lean -s65536 upper/Grid26.lean
+
+The theorem `Grid26.upperBound` exhibits a duplicate-free list of 22 grid points in general position and proves that inserting any vacant point destroys general position. The kernel checks the determinant tests directly from the coordinates, independently of the CSV and Python code. The final axiom report lists only `propext`, `Classical.choice` and `Quot.sound`. This formalization covers the upper bound only.
+
 The verifier checks the coordinates, all 1,540 triples and every vacant point using integer determinants. Each row of [witnesses.csv](upper/witnesses.csv) identifies a vacant point and two selected points on a common line. Download [board.html](upper/board.html) and open it locally to inspect the witnesses interactively.
 
 ## Further results
