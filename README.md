@@ -1,4 +1,44 @@
-# Maximal no-three-in-line sets on the 26 × 26 grid
+# OEIS A277433 · Minimal no-three-in-line sets
+
+[中文首页](README.zh-CN.md) · [OEIS A277433](https://oeis.org/A277433) · [Verification script](verify_boards.py) · [Original 26 × 26 dataset](https://doi.org/10.5281/zenodo.25689978)
+
+How few counters can be placed on an **n × n** grid so that no three are collinear, yet adding any one more creates a collinear triple? Write **a(n)** for this minimum. Every direction counts, including vertical lines. The origin is at the lower left, with both coordinates running from 0 to n − 1.
+
+![Verified examples on the 13, 26 and 27 grids](boards/overview.svg)
+
+## Results by grid size
+
+These are the bounds supported by the files in this repository. A placement proves an upper bound. An exact value also needs an exclusion of all smaller sizes.
+
+| Grid | Result | Evidence |
+| --- | --- | --- |
+| [13 × 13](boards/13/) | **a(13) = 12** | [English paper](boards/13/output/pdf/Grid13-en.pdf) · [中文论文](boards/13/output/pdf/Grid13-zh.pdf) · [All 1,366 comparisons](boards/13/comparison.csv) |
+| [14 × 14](boards/14/) | 8 ≤ a(14) ≤ 12 | [A 12-point set](boards/14/solutions.json) · [Integer certificate](boards/14/bound.json) |
+| [17 × 17](boards/17/) | 9 ≤ a(17) ≤ 15 | [A 15-point set](boards/17/solutions.json) · [Integer certificate](boards/17/bound.json) |
+| [23 × 23](boards/23/) | 11 ≤ a(23) ≤ 20 | [Eight completions of one core](boards/23/solutions.json) · [Integer certificate](boards/23/bound.json) |
+| [25 × 25](earlier/grid25-22/) | a(25) ≤ 22 | [32 completions of one core](earlier/grid25-22/solutions.json) |
+| [26 × 26](boards/26/) | 12 ≤ a(26) ≤ 22 | [12 inequivalent sets](catalog.json) · [Lower bound](lower/LOWER.md) |
+| [27 × 27](boards/27/) | **12 ≤ a(27) ≤ 23** | [Proof](boards/27/proof.md) · [Lean 4](boards/27/Grid27.lean) · [706 witnesses](boards/27/witnesses.csv) |
+
+**In progress** · The [28 × 28 search](boards/28/) has a 23-point trial with seven playable sites. It does not establish a(28) ≤ 23.
+
+[Aichholzer, Eppstein and Hainzl, Tables 1–2](https://arxiv.org/pdf/2203.13170#page=8) give exact results through size 12 and list upper bounds of 12 for n = 13 and 24 for n = 27. Here the 13-grid exclusion is computer-assisted. Two implementations use the same bounds and agree by root and depth. Lean verifies the 12-point witness and conditional arithmetic lemmas. The enumeration has no end-to-end formal proof. For n = 27, the 23-point construction alone leaves open whether 22 suffice.
+
+## Reproduce the checks
+
+From the repository root with Python 3.10 or newer and no third-party packages, run
+
+```sh
+python -B verify_boards.py
+```
+
+This checks 56 recorded placements across seven sizes, integer certificates, selected search records and the two archived runs at n = 13. It compares counts without rerunning the enumeration. For full search and Lean commands see [13](boards/13/README.md), [26](boards/26/README.md) and [27](boards/27/README.md). Download interactive HTML files and open them locally. The repository keeps the original 26-grid paths so earlier links still work.
+
+Lin Chen · Generative AI assisted in search, implementation, verification and writing. These research notes have not been peer reviewed. No priority claim is made.
+
+---
+
+## 26 × 26 research guide
 
 [中文说明](README.zh-CN.md) · [12 configurations](catalog.json) · [Original dataset on Zenodo](https://doi.org/10.5281/zenodo.25689978) · [OEIS A277433](https://oeis.org/A277433)
 
@@ -80,4 +120,3 @@ The 20 teal points are symmetric across both diagonals. Adding the orange pair (
 ![The 20-point subset and the two counters added last](upper/board.svg)
 
 Lin Chen · AI assisted the search, programming and exposition. The results have not undergone peer review. No claim of historical priority is made. The [Zenodo record](https://doi.org/10.5281/zenodo.25689978) covers the original construction. Later work is collected here.
-

@@ -1,0 +1,10 @@
+Upper construction verified: 12 points, 220 triples, 157 witnesses.
+Vacancies by number of blocking lines {1: 87, 2: 54, 3: 13, 4: 2, 6: 1}
+Incidences 248 minimum doubled area 3
+canonical lengths k=10 [(6, 84), (7, 87), (8, 16), (9, 20), (10, 25), (11, 30), (12, 36), (13, 336)]
+canonical lengths k=11 [(5, 98), (6, 84), (7, 87), (8, 16), (9, 20), (10, 25), (11, 30), (12, 36), (13, 336)]
+10 634 of 634 {'Ten': 634} nodes 9825948956
+11 732 of 732 {'Cap': 101, 'Ten': 452, 'Quick': 179} nodes 112029537861
+matched 10 634 roots and 9825948956 nodes
+matched 11 732 roots and 112029537861 nodes
+PASS. All original and replayed roots agree at every depth.

@@ -1,4 +1,44 @@
-# 26 × 26 点阵上的最小饱和无三共线集
+# OEIS A277433 · 饱和无三点共线集的最小规模
+
+[English](README.md) · [OEIS A277433](https://oeis.org/A277433) · [统一核验程序](verify_boards.py) · [26 阶首版数据](https://doi.org/10.5281/zenodo.25689978)
+
+在 **n × n** 个格点上，最少放多少颗棋子，可以同时满足没有三颗共线、再放入任意一个空位都会产生三颗共线？记这个最小数为 **a(n)**。所有斜率都算，也包括竖直线。以左下角为原点，两坐标均从 0 到 n − 1。
+
+![13、26 和 27 阶已核验的摆法](boards/overview.svg)
+
+## 按棋盘查阅
+
+下表列出本仓库有证据支持的结果。找到一组摆法即可证明上界，还要排除所有更小的摆法才能确定精确值。
+
+| 棋盘 | 本仓库的结论 | 证据 |
+| --- | --- | --- |
+| [13 × 13](boards/13/) | **a(13) = 12** | [中文论文](boards/13/output/pdf/Grid13-zh.pdf) · [英文论文](boards/13/output/pdf/Grid13-en.pdf) · [1,366 组复算记录](boards/13/comparison.csv) |
+| [14 × 14](boards/14/) | 8 ≤ a(14) ≤ 12 | [12 颗构造](boards/14/solutions.json) · [整数下界证书](boards/14/bound.json) |
+| [17 × 17](boards/17/) | 9 ≤ a(17) ≤ 15 | [15 颗构造](boards/17/solutions.json) · [整数下界证书](boards/17/bound.json) |
+| [23 × 23](boards/23/) | 11 ≤ a(23) ≤ 20 | [同一组底子的八种补法](boards/23/solutions.json) · [整数下界证书](boards/23/bound.json) |
+| [25 × 25](earlier/grid25-22/) | a(25) ≤ 22 | [固定 16 颗后的 32 种补法](earlier/grid25-22/solutions.json) |
+| [26 × 26](boards/26/) | 12 ≤ a(26) ≤ 22 | [12 类不等价构造](catalog.json) · [下界证明](lower/LOWER.md) |
+| [27 × 27](boards/27/README.zh-CN.md) | **12 ≤ a(27) ≤ 23** | [23 颗构造](boards/27/grid27.svg) · [Lean 4 证明](boards/27/Grid27.lean) · [706 个空位证据](boards/27/witnesses.csv) |
+
+**探索中** · [28 阶的 23 颗试摆](boards/28/)还剩 7 个位置可以落子，不能据此断言 a(28) ≤ 23。
+
+[Aichholzer、Eppstein 与 Hainzl 的表 1、表 2](https://arxiv.org/pdf/2203.13170#page=8) 给出截至 12 阶的精确值，列出 13 阶上界 12、27 阶上界 24。本仓库给出 13 阶的计算机辅助排除证明。两套程序使用相同的数学剪枝，各任务各层计数相符。Lean 已验证构造和带前提的算术估计，尚未形式化整个枚举。27 阶的 23 颗构造将表中的上界降低一颗，22 颗是否可行仍待研究。
+
+## 一次核验多种棋盘
+
+在仓库根目录使用 Python 3.10 或以上版本运行，无需第三方库。
+
+```sh
+python -B verify_boards.py
+```
+
+程序检查 7 种棋盘的 56 份完整摆法、整数证书、部分搜索记录及 13 阶两次计算的逐层计数，不重新穷举。完整复算与 Lean 命令见 [13 阶](boards/13/README.md)、[26 阶](boards/26/README.md) 和 [27 阶](boards/27/README.zh-CN.md)。交互棋盘请下载 HTML 文件后在本地打开。原有 26 阶文件沿用原路径，方便旧链接继续使用。
+
+Lin Chen · 生成式 AI 参与搜索、编程、检验和写作。研究稿尚未经过同行评审，不主张优先权。
+
+---
+
+## 26 阶研究导览
 
 [English](README.md) · [12 类布局坐标](catalog.json) · [Zenodo 首版数据](https://doi.org/10.5281/zenodo.25689978) · [OEIS A277433](https://oeis.org/A277433)
 
@@ -81,4 +121,3 @@
 具体复核范围见[早期计算说明](analysis/NOTES.md)。各项局部最优性结论都依赖相应的限制条件。
 
 Lin Chen · AI 辅助搜索、编程与写作。成果尚未经同行评审，未确认历史首创性。Zenodo 链接对应首版成果，后续研究收录于此仓库。
-

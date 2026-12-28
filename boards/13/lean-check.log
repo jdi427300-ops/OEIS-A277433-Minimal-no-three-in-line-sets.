@@ -1,0 +1,4 @@
+'Grid13.upperBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SearchBound.greedy' depends on axioms: [propext, Quot.sound]
+'SearchBound.pairCap' depends on axioms: [propext, Quot.sound]
+'SearchBound.quick' depends on axioms: [propext, Quot.sound]

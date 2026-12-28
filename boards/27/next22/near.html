@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A277433 · 27 × 27</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;background:#f7f5ee;color:#172f39;font:16px/1.65 system-ui,sans-serif;padding:3vw}
+header{border-bottom:1px solid #c9cfca;font:600 14px monospace;padding:12px 0;letter-spacing:.08em;color:#206c64}
+main{display:grid;grid-template-columns:1fr minmax(300px,34%);gap:4%;align-items:center}
+canvas{width:100%;cursor:crosshair;touch-action:manipulation}h1{font:600 clamp(32px,4vw,48px) Georgia,serif;margin:24px 0 0}
+h2{font-size:18px;margin:20px 0 6px}p{margin:8px 0}strong{color:#096656}small{color:#415c62}
+button{padding:10px 14px;border:1px solid #236762;background:transparent;color:#145b55;border-radius:6px;cursor:pointer;font:inherit;margin:5px 6px 4px 0}
+button:hover,button.active{background:#15695d;color:white}
+#list button{font:15px monospace;display:block;width:100%;text-align:left}
+summary{cursor:pointer}details{margin:1em 0}#coords{font:14px/1.7 monospace}
+@media(max-width:760px){main{display:block}body{padding:12px}h1{margin:8px 0}}
+</style>
+<header>OEIS A277433　 /　 ALL SLOPES　 /　 27 × 27</header>
+<main><canvas width="1600" height="1600" aria-label="点击空位查看共线三点"></canvas>
+<section><h1>22 颗试摆</h1><p id="result"></p>
+<p>金色圆环标出了仍能落子的空位。点击任意空位试放一颗<span style="color:#b94518">橙色棋子</span>，看它与哪两颗<strong>绿圈标出的棋子</strong>共线。坐标原点在左下角。</p>
+<button id="prev">上一个空位</button><button id="next">下一个空位</button>
+<h2 id="position" aria-live="polite"></h2><div id="list"></div>
+<details><summary>查看全部 22 颗棋子的坐标</summary><p id="coords"></p></details>
+<small>这组摆法仍有空位可放，不能用来证明上界。</small></section></main>
+<script>
+const n=27, P=[[8,9],[8,15],[9,8],[9,13],[10,14],[10,16],[11,14],[12,15],[12,21],[13,9],[14,10],[14,11],[15,8],[15,12],[16,10],[16,18],[17,18],[17,19],[18,16],[18,17],[19,17],[21,12]], get=id=>document.getElementById(id), cv=document.querySelector('canvas'), g=cv.getContext('2d');
+const step=1500/n, X=x=>80+(x+.5)*step, Y=y=>1520-(y+.5)*step;
+const fmt=p=>'('+p.join(', ')+')', col=([x,y],[a,b],[c,d])=>(x-c)*(b-d)===(y-d)*(a-c);
+let holes=[],pairs=[],test=0;
+for(let i=0;i<P.length;i++)for(let j=0;j<i;j++){
+ pairs.push([P[i],P[j]]);
+ for(let k=0;k<j;k++){test++;if(col(P[i],P[j],P[k]))throw Error('collinear')}
+}
+for(let x=0;x<n;x++)for(let y=0;y<n;y++){
+ if(P.some(p=>p[0]===x&&p[1]===y))continue;
+ let W=pairs.filter(([a,b])=>col(a,b,[x,y]));
+ 
+ holes.push({p:[x,y],W});
+}
+get('coords').textContent=P.map(fmt).join('  ');
+const open=holes.filter(h=>!h.W.length);get('result').textContent=test+' 组三点均不共线。封住 '+(holes.length-open.length)+' 个空位，还能放 '+open.length+' 个位置中的任意一个。';
+function line(x,y,u,v,color,w){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=color;g.lineWidth=w;g.stroke()}
+function dot([x,y],c,r){g.beginPath();g.arc(X(x),Y(y),r,0,2*Math.PI);g.fillStyle=c;g.fill()}
+let cur=0;
+function view(i,j=0){
+ cur=(i+holes.length)%holes.length;
+ const {p,W}=holes[cur], [a,b]=W[j]||[p,p], r=Math.min(step*.32,25);
+ g.clearRect(0,0,1600,1600);g.font='26px monospace';g.fillStyle='#455e68';g.textAlign='center';
+ for(let l=0;l<n;l++){
+   line(X(l),Y(0),X(l),Y(n-1),'#c6cdca',1.8);line(X(0),Y(l),X(n-1),Y(l),'#c6cdca',1.8);
+   g.fillText(l,X(l),1560);g.fillText(l,47,Y(l)+9)
+ }
+ for(let h of holes)dot(h.p,'#879a99',3.7);
+ for(let h of open){dot(h.p,"#cb8611",r*1.5);dot(h.p,"#fff1ca",r*1.15)} if(W.length){g.save();g.beginPath();g.rect(80,20,1500,1500);g.clip();
+ const dx=(b[0]-a[0])*step*n,dy=(a[1]-b[1])*step*n;
+ line(X(a[0])-dx,Y(a[1])-dy,X(a[0])+dx,Y(a[1])+dy,'#0d836c',7);g.restore();
+ for(let q of [a,b]){dot(q,'#0d836c',r*1.55);dot(q,'#f7f5ee',r*1.32)}
+ } P.forEach(q=>dot(q,'#172f39',r));dot(p,'#d95720',r);
+ get('position').textContent='试放 '+fmt(p)+(W.length?'　共 '+W.length+' 条直线':'　可以放！');
+ get('list').replaceChildren();
+ W.forEach(([s,t],idx)=>{let el=document.createElement('button');el.textContent=fmt(s)+'  —  '+fmt(t);el.onclick=()=>view(cur,idx);if(idx===j)el.className='active';get('list').append(el)})
+}
+get('prev').onclick=()=>view(cur-1);get('next').onclick=()=>view(cur+1);
+cv.onclick=e=>{let b=cv.getBoundingClientRect(),x=Math.round(((e.clientX-b.left)*1600/b.width-X(0))/step),y=Math.round((Y(0)-(e.clientY-b.top)*1600/b.height)/step);let i=holes.findIndex(h=>h.p[0]===x&&h.p[1]===y);if(i>=0)view(i)};
+view(holes.findIndex(h=>!h.W.length));
+</script></html>
