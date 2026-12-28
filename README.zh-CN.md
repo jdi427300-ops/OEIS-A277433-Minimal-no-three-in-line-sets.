@@ -18,6 +18,21 @@
 
 四点都在直线 x+y=21 上，原有棋子都不在这条线上。任选一个位置放下第一颗，其余三点仍可放。再任选一个放下第二颗，最后两个位置就都被挡住。六种选法按棋盘对称归并为四类。[Lean 证明](research/round7/FourSlots.lean) · [逐点共线证据](research/round7/witnesses.csv)
 
+## 第八至十轮进展
+
+**若 12 颗全在中央 20 × 20 内，却能封住整个 26 × 26 棋盘，则水平、竖直和两种 45° 方向合计至少有 22 条连线。** 这里的 22 是连线数。全盘最少颗数仍未确定。
+
+[下载 35 步交互棋盘](https://raw.githubusercontent.com/jdi427300-ops/grid26-no-three-in-line/main/research/round10/board.html) 后在本地打开，查看如何从 400 个候选位置逐步排除 200 个，再排除整个分支。详见[第十轮证明](research/round10/README.md)。
+
+在仓库根目录用 Python 3.10 或更高版本复核。第八轮的脚本需要在本轮目录运行。
+
+    cd research/round8
+    python verify.py
+    cd ../..
+    python research/round9/verify.py
+    python research/round10/verify.py
+    python research/round10/compare.py
+
 ## 快速验证
 
 在仓库根目录使用 Python 3.10 或更高版本，无需第三方依赖。请保留断言检查。
@@ -34,6 +49,7 @@
     lean -s65536 research/round5/Corner26.lean
     lean -s65536 research/round6/Third26.lean
     lean -s65536 research/round7/FourSlots.lean
+    lean -s65536 research/round8/SixFree.lean
 
 下界和大规模排除结论由单独的证书或程序穷举支持。各轮说明列出了假设、剪枝依据和复现命令。Java 程序使用 JDK 21，需在各自目录分别编译。
 
@@ -47,6 +63,9 @@
 | [第五轮](research/round5/README.md) | 单角点构造，以及 12 颗解若存在则无非恒等对称 |
 | [第六轮](research/round6/README.md) | 固定 14 颗后的七类解，以及剩余可放位置更少却需要更多棋子才能饱和的例子 |
 | [第七轮](research/round7/README.md) | 新增五类解，其中两类无非恒等对称。另检查 14,633 类满足限定条件的 16 点子集 |
+| [第八轮](research/round8/README.md) | 偏心对称子集的分类、六处可放位置的三种结局和 [Lean 证明](research/round8/SixFree.lean) |
+| [第九轮](research/round9/README.md) | 若棋子全部在中央 18 × 18 内，封满全盘至少需要 13 颗 |
+| [第十轮](research/round10/README.md) | 中央 20 × 20 的连线数限制、外圈分布和 89 份整数证书 |
 | [早期实验](earlier/README.md) | [25 × 25 的 22 颗构造](earlier/grid25-22/README.md) 和 [26 × 26 的 23 颗证明](earlier/grid26/中文证明.md) |
 
 ## 早期排除结果的复核
