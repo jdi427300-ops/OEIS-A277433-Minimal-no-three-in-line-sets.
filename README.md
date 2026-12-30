@@ -17,7 +17,7 @@ These are the bounds supported by the files in this repository. A placement prov
 | [17 × 17](boards/17/) | 9 ≤ a(17) ≤ 15 | [A 15-point set](boards/17/solutions.json) · [Integer certificate](boards/17/bound.json) |
 | [23 × 23](boards/23/) | 11 ≤ a(23) ≤ 20 | [Eight completions of one core](boards/23/solutions.json) · [Integer certificate](boards/23/bound.json) |
 | [25 × 25](earlier/grid25-22/) | a(25) ≤ 22 | [32 completions of one core](earlier/grid25-22/solutions.json) |
-| [26 × 26](boards/26/) | 12 ≤ a(26) ≤ 22 | [12 inequivalent sets](catalog.json) · [Lower bound](lower/LOWER.md) |
+| [26 × 26](boards/26/) | 13 ≤ a(26) ≤ 22 | [12 inequivalent sets](catalog.json) · [Lower bound](research/round13/NOTE.md) |
 | [27 × 27](boards/27/) | **12 ≤ a(27) ≤ 23** | [Proof](boards/27/proof.md) · [Lean 4](boards/27/Grid27.lean) · [706 witnesses](boards/27/witnesses.csv) |
 
 **In progress** · The [28 × 28 search](boards/28/) has a 23-point trial with seven playable sites. It does not establish a(28) ≤ 23.
@@ -44,7 +44,7 @@ Lin Chen · Generative AI assisted in search, implementation, verification and w
 
 How few counters can block every remaining grid point without placing three counters on a line? Lines of **all slopes** count. A legal placement is *maximal* when no single counter can be added. We seek the smallest size of such a placement.
 
-**This repository establishes 12 ≤ a(26) ≤ 22.** We exhibit at least **12 inequivalent 22-point configurations** under the rotations and reflections of the square. Whether 21 or fewer counters can suffice remains unresolved here. The lower bound and the number of examples happen to be the same.
+**This repository establishes 13 ≤ a(26) ≤ 22.** We exhibit at least **12 inequivalent 22-point configurations** under the rotations and reflections of the square. Whether 21 or fewer counters can suffice remains unresolved here.
 
 ![Twelve distinct maximal 22-point sets, numbered as in catalog.json](catalog.svg)
 
@@ -58,7 +58,23 @@ Teal marks the fixed subset used in each search, 14 points for 01–07 and 16 fo
 
 They lie on x + y = 21, a line containing no old counter. Placing the first new counter leaves the other three playable. Any second choice blocks the last two. The six pairs give four classes up to symmetry. [Lean proof](research/round7/FourSlots.lean) · [Witness table](research/round7/witnesses.csv)
 
-## Rounds 8–10
+## Rounds 11–15 on the 26 × 26 grid
+
+[English paper](research/Grid26-EN.pdf) · [中文论文](research/Grid26-ZH.pdf) · [Interactive board](research/round13/board.html)
+
+[Round 11](research/round11/) forces two sites in the outer two rings for any saturated 12-point set. After partial exclusions in [Round 12](research/round12/), [Round 13](research/round13/NOTE.md) excludes all 18,336 pairs in those rings in 2,353 steps. This raises the lower bound to 13.
+
+The papers cover results through [Round 14](research/round14/). [Round 15](research/round15/NOTE.md) further proves that a saturated 13-point set must have at least one site in the outer three rings and at least three in the outer four. Under either contrary restriction the minimum lies between 14 and 22. These computer-assisted lower bounds have not been formalized in Lean.
+
+Run the first command from the repository root for the global bounds. The remaining checks for the location constraints require JDK 17 or later.
+
+    python research/round13/check_all.py
+    java research/round14/Check13.java research/round14/steps.txt
+    java research/round15/Check15.java research/round15/proof.txt
+    java research/round15/CheckInner.java research/round15/inner.txt
+    python research/round15/check_witness.py
+
+## Rounds 8–10 (historical)
 
 **If a 12-point set lies in the central 20 × 20 and saturates the entire 26 × 26 grid, it must determine at least 22 lines in the horizontal, vertical and two 45° directions combined.** This counts lines. The global minimum number of points remains open here.
 
