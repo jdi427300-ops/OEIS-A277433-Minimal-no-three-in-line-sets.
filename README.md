@@ -13,18 +13,28 @@ These are the bounds supported by the files in this repository. A placement prov
 | Grid | Result | Evidence |
 | --- | --- | --- |
 | [13 × 13](boards/13/) | **a(13) = 12** | [English paper](boards/13/output/pdf/Grid13-en.pdf) · [中文论文](boards/13/output/pdf/Grid13-zh.pdf) · [All 1,366 comparisons](boards/13/comparison.csv) |
-| [14 × 14](boards/14/) | 8 ≤ a(14) ≤ 12 | [A 12-point set](boards/14/solutions.json) · [Integer certificate](boards/14/bound.json) |
-| [17 × 17](boards/17/) | 9 ≤ a(17) ≤ 15 | [A 15-point set](boards/17/solutions.json) · [Integer certificate](boards/17/bound.json) |
-| [23 × 23](boards/23/) | 11 ≤ a(23) ≤ 20 | [Eight completions of one core](boards/23/solutions.json) · [Integer certificate](boards/23/bound.json) |
+| [14 × 14](boards/14/) | **a(14) = 12** | [Construction](research/bounds-v2/14/construction.md) · [Proof](research/bounds-v2/EN.md) · [780 roots](research/bounds-v2/roots.csv) |
+| [17 × 17](boards/17/) | 11 ≤ a(17) ≤ 15 | [A 15-point set](boards/17/solutions.json) · [Lower bound](research/bounds-v2/EN.md) · [Checks](research/bounds-v2/17/checks.csv) |
+| [23 × 23](boards/23/) | 12 ≤ a(23) ≤ 20 | [Eight completions of one core](boards/23/solutions.json) · [Lower bound](research/bounds-v2/EN.md) · [Checks](research/bounds-v2/23/checks.csv) |
 | [25 × 25](earlier/grid25-22/) | a(25) ≤ 22 | [32 completions of one core](earlier/grid25-22/solutions.json) |
 | [26 × 26](boards/26/) | 13 ≤ a(26) ≤ 22 | [12 inequivalent sets](catalog.json) · [Lower bound](research/round13/NOTE.md) |
-| [27 × 27](boards/27/) | **12 ≤ a(27) ≤ 23** | [Proof](boards/27/proof.md) · [Lean 4](boards/27/Grid27.lean) · [706 witnesses](boards/27/witnesses.csv) |
+| [27 × 27](boards/27/) | **13 ≤ a(27) ≤ 23** | [Proof](boards/27/proof.md) · [Lean 4](boards/27/Grid27.lean) · [706 witnesses](boards/27/witnesses.csv) · [Lower bound](research/bounds-v2/EN.md) |
+
+**The 14 × 14 minimum** · Integer weights exclude up to eight points. Exhaustive searches exclude nine, ten and eleven. The 11-point run spans 780 groups and 84,199,387,016 recursive calls. It awaits independent replay and has no Lean formalization. [Proof](research/bounds-v2/EN.md) · [中文证明](research/bounds-v2/README.md) · [All 184 vacancy witnesses](research/bounds-v2/14/witnesses.csv)
 
 **In progress** · The [28 × 28 search](boards/28/) has a 23-point trial with seven playable sites. It does not establish a(28) ≤ 23.
 
 [Aichholzer, Eppstein and Hainzl, Tables 1–2](https://arxiv.org/pdf/2203.13170#page=8) give exact results through size 12 and list upper bounds of 12 for n = 13 and 24 for n = 27. Here the 13-grid exclusion is computer-assisted. Two implementations use the same bounds and agree by root and depth. Lean verifies the 12-point witness and conditional arithmetic lemmas. The enumeration has no end-to-end formal proof. For n = 27, the 23-point construction alone leaves open whether 22 suffice.
 
 ## Reproduce the checks
+
+**Check the new results for sizes 14, 17, 23 and 27** with Python 3.10+ and JDK 21 from the repository root. This checks constructions, weights and log coverage. See the [reproduction guide](research/bounds-v2/EN.md) to rerun the searches.
+
+```sh
+python -B research/bounds-v2/verify.py
+```
+
+### Original cross-board checks
 
 From the repository root with Python 3.10 or newer and no third-party packages, run
 

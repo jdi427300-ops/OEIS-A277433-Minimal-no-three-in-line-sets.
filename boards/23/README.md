@@ -1,17 +1,21 @@
-# 23 阶 · 11 ≤ a(23) ≤ 20
+# 23 阶 · 12 ≤ a(23) ≤ 20
 
-这里给出可独立复核的界。未证明最优，也不主张这些下界为文献首次。问题见 [A277433](https://oeis.org/A277433)。
+[578 组权重证书](../../research/bounds-v2/23/checks.csv)排除恰好 11 颗，更小规模由原证书排除。尚未确定最小值。
 
-[完整构造](solutions.json) · [下界证书](bound.json) · [检查程序](check.py)
+[中文证明](../../research/bounds-v2/README.md) · [English](../../research/bounds-v2/EN.md) · [A277433](https://oeis.org/A277433)
+
+在仓库根目录运行 `python -B research/bounds-v2/verify.py` 核验构造、证书与日志覆盖。下方保留早期构造和分阶段下界资料。
+
+[完整构造](solutions.json) · [早期下界证书](bound.json) · [检查程序](check.py)
 
 ## 构造
 
 solutions.json 是完整解的列表。candidate.json 和 board.svg 仅展示 19 颗试摆，橙点仍能落子，左下为 (0,0)。八个缺口均在主对角线上，线上已有 (6,6)。任选一个缺口补入，其余七个都会被同一条直线封住。solutions.json 列出全部八种补法，未按对称性去重。
 
-本目录运行 python -B check.py 即可用标准库验证上下界和缺口，勿使用 -O。程序用整数行列式检查所有三元组和每个空位。result.log 为运行输出。
+本目录运行 python -B check.py 即可用标准库验证上界、早期下界和缺口，勿使用 -O。程序用整数行列式检查所有三元组和每个空位。result.log 为运行输出。
 
 
-## 下界证书
+## 早期下界证书
 
 bound.json 的 points 按正方形对称轨道记录代表坐标、非负整数权重 w 和整数势 u。prices 按约分后方向的绝对值排序给出非负价格，同一类中不同方向单独计费。缺省价格为零。权重由线性规划生成。下述整数证书可直接核验，无需安装求解器。
 

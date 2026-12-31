@@ -1,12 +1,12 @@
 # 27 × 27 棋盘上的 23 点饱和无三点共线构造
 
-**a(27) ≤ 23**。这里 a(n) 指 [OEIS A277433](https://oeis.org/A277433)，允许任意斜率。与 [Geometric Dominating Sets 表 2](https://arxiv.org/pdf/2203.13170#page=8) 的 24 相比，少用一颗。未证明 23 最优，也未确认全球优先权。
+**13 ≤ a(27) ≤ 23**。[下界证明](../../research/bounds-v2/README.md)用 [801 组证书](../../research/bounds-v2/27/checks.csv)排除了 12 颗，下方构造给出上界。这里 a(n) 指 [OEIS A277433](https://oeis.org/A277433)，允许任意斜率。与 [Geometric Dominating Sets 表 2](https://arxiv.org/pdf/2203.13170#page=8) 的 24 相比，少用一颗。未证明 23 最优，也未确认全球优先权。
 
 [English](README.md) · [坐标](points.json) · [逐空位证据](witnesses.csv) · [Lean 证明](Grid27.lean)
 
 ![27 阶 23 颗构造](grid27.svg)
 
-运行 python -B certificate.py 可直接核对表格和 Lean 文件内的坐标，不会改写任何文件。另有[下界 12 的证书和剩两处空位的试摆](ideas/README.md)及[另一组剩七处空位的局部试验](next22/README.md)。两组试摆都没有实现 22 颗饱和。
+运行 python -B certificate.py 可直接核对表格和 Lean 文件内的坐标，不会改写任何文件。另有[早期下界 12 的证书和剩两处空位的试摆](ideas/README.md)及[另一组剩七处空位的局部试验](next22/README.md)。两组试摆都没有实现 22 颗饱和。
 
 ## 如何查看和复核
 

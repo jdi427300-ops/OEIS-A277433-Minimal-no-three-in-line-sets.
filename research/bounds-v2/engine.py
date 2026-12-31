@@ -1,0 +1,89 @@
+import os,sys,time,json
+os.environ['OPENBLAS_NUM_THREADS']='1'
+from itertools import combinations
+N,K=map(int,sys.argv[1:3]);G=N*N
+def depth(i):return min(i//N,(N-1)-i//N,i%N,(N-1)-i%N)
+def rank(i):return (depth(i),max(min(i//N,(N-1)-i//N),min(i%N,(N-1)-i%N)),i)
+from pathlib import Path
+import numpy as np
+from math import gcd
+from scipy.optimize import minimize
+from scipy.sparse import csr_matrix
+from collections import defaultdict
+def line(i,j):
+    x,y=divmod(min(i,j),N)
+    u,v=divmod(max(i,j),N)
+    d=gcd(u-x,v-y)
+    a,b=(u-x)//d,(v-y)//d
+    return a,b,b*x-a*y
+def setup():
+    global A,B,M,ell,ring
+    D=defaultdict(set)
+    M=np.zeros((G,G),dtype=np.int32)
+    for i,j in combinations(range(G),2): D[line(i,j)].update((i,j))
+    ii=[];jj=[];star=[[] for i in range(G)]
+    ell=[]
+    for k,pts in enumerate(sorted(D.values(),key=len,reverse=True)):
+        ell.append(len(pts))
+        for i in pts:
+            ii.append(k);jj.append(i);star[i].append(k)
+        for i,j in combinations(pts,2): M[i,j]=M[j,i]=k
+    A=csr_matrix((np.ones(len(ii)),(ii,jj)),shape=(len(ell),G))
+    M[np.arange(G),np.arange(G)]=len(ell)
+    ell=np.array(ell+[0])
+    ring=np.array([depth(i) for i in range(G)])
+    B={}
+    for l in (2,3,4):
+        n=(ell>=l).sum()
+        m=max(sum(j<n for j in t) for t in star)
+        B[l]=np.array([(t+[len(ell)-1]*m)[:m] for t in star],dtype=np.int32)
+        B[l][B[l]>=n]=len(ell)-1
+def material(F,U,L):
+    C=M[F][:,U]
+    ids=B[L][U].copy()
+    for a in F:
+        ids[ids==M[a,U,None]]=A.shape[0]
+    incidence=np.zeros(G)
+    incidence[U]=1
+    active=np.r_[(A@incidence)>=2,False]
+    ids[~active[ids]]=A.shape[0]
+    return C,ids
+def solve(F,dep=1,mode=6,show=False,iterations=160,avoid=()):
+    H=F[0];k=K-len(F);d=k-1
+    F=list(F)
+    st=time.perf_counter()
+    if len(F)==2:
+        Q=F[1];fixed=M[H,Q]
+        U=np.flatnonzero((ring>=dep)&(M[H]!=fixed)&(M[Q]!=fixed))
+    else:
+        U=np.flatnonzero((ring>=dep)&(np.arange(G)!=H))
+    if len(avoid): U=np.setdiff1d(U,avoid)
+    c,ids=material(F,U,mode)
+    n=(ell>=mode).sum()
+    ids[ids>=n]=n
+    mix=sum(A[y] for y in c)-csr_matrix((np.full(len(U),float(K-2)),(np.arange(len(U)),U)),shape=(len(U),G))
+    Z=A[:n]
+    base=A[fixed].toarray().ravel()-1 if len(F)==2 else -np.ones(G)
+    base[F]=0
+    trace=[]
+    def fun(w):
+        av=np.r_[Z@w,0.]
+        js=np.take_along_axis(ids,np.argpartition(av[ids],-d,axis=1)[:,-d:],axis=1)
+        score=(mix@w+av[js].sum(axis=1)*.5)*k+base@w
+        excess=np.maximum(score+G*.008,0)
+        val=excess@excess
+        trace.append((val,score.max(),w.sum()))
+        if val<1.e-10:return val,np.zeros(G)
+        dv=np.bincount(js.ravel(),weights=np.repeat(excess,d),minlength=n)[:n]
+        grad=2*k*(mix.T@excess+.5*(Z.T@dv))+2*base*excess.sum()
+        return val,grad
+    opt=minimize(fun,np.ones(G),jac=True,method='L-BFGS-B',bounds=[(0,None)]*G,options={'maxiter':iterations,'ftol':1.e-15,'maxcor':10})
+    w=opt.x
+    def upper(L):
+        a=np.r_[A@w,0.]
+        m=material(F,U,L)[1]
+        vals=mix@w+np.partition(a[m],-d,axis=1)[:,-d:].sum(axis=1)*.5
+        return 1+(base@w+np.sort(vals)[-k:].sum())/w.sum()
+    val=upper(2)
+    if show: print(F,mode,round(time.perf_counter()-st,3),len(trace),trace[-1],round(val,6),flush=True)
+    return val,w

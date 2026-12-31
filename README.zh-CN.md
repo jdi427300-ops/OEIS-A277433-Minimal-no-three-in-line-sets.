@@ -13,18 +13,28 @@
 | 棋盘 | 本仓库的结论 | 证据 |
 | --- | --- | --- |
 | [13 × 13](boards/13/) | **a(13) = 12** | [中文论文](boards/13/output/pdf/Grid13-zh.pdf) · [英文论文](boards/13/output/pdf/Grid13-en.pdf) · [1,366 组复算记录](boards/13/comparison.csv) |
-| [14 × 14](boards/14/) | 8 ≤ a(14) ≤ 12 | [12 颗构造](boards/14/solutions.json) · [整数下界证书](boards/14/bound.json) |
-| [17 × 17](boards/17/) | 9 ≤ a(17) ≤ 15 | [15 颗构造](boards/17/solutions.json) · [整数下界证书](boards/17/bound.json) |
-| [23 × 23](boards/23/) | 11 ≤ a(23) ≤ 20 | [同一组底子的八种补法](boards/23/solutions.json) · [整数下界证书](boards/23/bound.json) |
+| [14 × 14](boards/14/) | **a(14) = 12** | [12 颗构造](research/bounds-v2/14/construction.md) · [计算证明](research/bounds-v2/README.md) · [780 组搜索](research/bounds-v2/roots.csv) |
+| [17 × 17](boards/17/) | 11 ≤ a(17) ≤ 15 | [15 颗构造](boards/17/solutions.json) · [下界证明](research/bounds-v2/README.md) · [证书核验表](research/bounds-v2/17/checks.csv) |
+| [23 × 23](boards/23/) | 12 ≤ a(23) ≤ 20 | [同一组底子的八种补法](boards/23/solutions.json) · [下界证明](research/bounds-v2/README.md) · [证书核验表](research/bounds-v2/23/checks.csv) |
 | [25 × 25](earlier/grid25-22/) | a(25) ≤ 22 | [固定 16 颗后的 32 种补法](earlier/grid25-22/solutions.json) |
 | [26 × 26](boards/26/) | 13 ≤ a(26) ≤ 22 | [12 类不等价构造](catalog.json) · [下界证明](research/round13/README.md) |
-| [27 × 27](boards/27/README.zh-CN.md) | **12 ≤ a(27) ≤ 23** | [23 颗构造](boards/27/grid27.svg) · [Lean 4 证明](boards/27/Grid27.lean) · [706 个空位证据](boards/27/witnesses.csv) |
+| [27 × 27](boards/27/README.zh-CN.md) | **13 ≤ a(27) ≤ 23** | [23 颗构造](boards/27/grid27.svg) · [Lean 4 证明](boards/27/Grid27.lean) · [706 个空位证据](boards/27/witnesses.csv) · [下界 13](research/bounds-v2/README.md) |
+
+**14 阶的计算证明** · 整数权重排除至多 8 颗，全局搜索排除 9、10、11 颗。11 颗的 780 组共计 84,199,387,016 次递归调用，尚未用另一套程序独立复算或在 Lean 中形式化。[中文证明](research/bounds-v2/README.md) · [English](research/bounds-v2/EN.md) · [184 个空位的共线证据](research/bounds-v2/14/witnesses.csv)
 
 **探索中** · [28 阶的 23 颗试摆](boards/28/)还剩 7 个位置可以落子，不能据此断言 a(28) ≤ 23。
 
 [Aichholzer、Eppstein 与 Hainzl 的表 1、表 2](https://arxiv.org/pdf/2203.13170#page=8) 给出截至 12 阶的精确值，列出 13 阶上界 12、27 阶上界 24。本仓库给出 13 阶的计算机辅助排除证明。两套程序使用相同的数学剪枝，各任务各层计数相符。Lean 已验证构造和带前提的算术估计，尚未形式化整个枚举。27 阶的 23 颗构造将表中的上界降低一颗，22 颗是否可行仍待研究。
 
 ## 一次核验多种棋盘
+
+**复核 14、17、23、27 阶的新结果**　使用 Python 3.10+ 和 JDK 21，在仓库根目录运行以下命令。它会核验构造、权重和日志覆盖。完整重跑搜索请见[复现说明](research/bounds-v2/README.md)。
+
+```sh
+python -B research/bounds-v2/verify.py
+```
+
+### 原有跨棋盘核验
 
 在仓库根目录使用 Python 3.10 或以上版本运行，无需第三方库。
 
